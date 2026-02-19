@@ -1,0 +1,70 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>SmartTech Ultra</title>
+<style>
+body { margin:0; background:black; color:white; font-family:Arial; text-align:center;}
+canvas { position:fixed; top:0; left:0; z-index:-1;}
+.glass {
+  margin-top:100px;
+  background:rgba(255,255,255,0.1);
+  backdrop-filter:blur(15px);
+  padding:30px;
+  border-radius:15px;
+  display:inline-block;
+}
+input { display:block; margin:10px auto; padding:10px;}
+button { padding:10px 20px; }
+</style>
+</head>
+<body>
+
+<canvas id="bg"></canvas>
+
+<div class="glass">
+<h2>SmartTech Login</h2>
+<input id="user" placeholder="Username">
+<input id="pass" type="password" placeholder="Password">
+<button onclick="login()">Login</button>
+<p id="msg"></p>
+</div>
+
+<script>
+// Simple 3D background
+const canvas = document.getElementById("bg");
+const ctx = canvas.getContext("2d");
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let particles = [];
+for(let i=0;i<100;i++){
+  particles.push({x:Math.random()*canvas.width,y:Math.random()*canvas.height});
+}
+
+function animate(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  ctx.fillStyle="cyan";
+  particles.forEach(p=>{
+    ctx.fillRect(p.x,p.y,2,2);
+    p.y+=1;
+    if(p.y>canvas.height) p.y=0;
+  });
+  requestAnimationFrame(animate);
+}
+animate();
+
+async function login(){
+  const res = await fetch("http://localhost:5000/login",{
+    method:"POST",
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({username:user.value,password:pass.value})
+  });
+  const data = await res.json();
+  msg.innerText = data.message || "Login Success";
+}
+</script>
+
+</body>
+</html>
